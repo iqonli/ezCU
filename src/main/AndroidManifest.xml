@@ -4,8 +4,8 @@
         <activity android:name=".CopyActivity" android:exported="false"
             android:excludeFromRecents="true" android:noHistory="true"/>
         <activity-alias android:name=".OpenUrl" android:targetActivity=".CopyActivity"
-            android:label="ezCU复制链接" android:exported="true">
-            <intent-filter android:label="ezCU复制链接">
+            android:label="00ezCpURL" android:exported="true">
+            <intent-filter android:label="00ezCpURL">
                 <action android:name="android.intent.action.VIEW"/>
                 <category android:name="android.intent.category.DEFAULT"/>
                 <category android:name="android.intent.category.BROWSABLE"/>
@@ -14,8 +14,8 @@
             </intent-filter>
         </activity-alias>
         <activity-alias android:name=".DownloadUrl" android:targetActivity=".CopyActivity"
-            android:label="ezCU复制链接" android:exported="true">
-            <intent-filter android:label="ezCU复制链接">
+            android:label="00ezCpURL" android:exported="true">
+            <intent-filter android:label="00ezCpURL">
                 <action android:name="android.intent.action.VIEW"/>
                 <category android:name="android.intent.category.DEFAULT"/>
                 <category android:name="android.intent.category.BROWSABLE"/>
@@ -25,8 +25,8 @@
             </intent-filter>
         </activity-alias>
         <activity-alias android:name=".ShareUrl" android:targetActivity=".CopyActivity"
-            android:label="ezCU复制链接" android:exported="true">
-            <intent-filter android:label="ezCU复制链接">
+            android:label="00ezCpURL" android:exported="true">
+            <intent-filter android:label="00ezCpURL">
                 <action android:name="android.intent.action.SEND"/>
                 <action android:name="android.intent.action.SEND_MULTIPLE"/>
                 <category android:name="android.intent.category.DEFAULT"/>
