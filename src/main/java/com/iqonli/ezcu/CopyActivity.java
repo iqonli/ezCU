@@ -14,7 +14,7 @@ import java.util.regex.Pattern;
 import java.util.regex.Matcher;
 
 public final class CopyActivity extends Activity {
-    private static final Pattern URL = Pattern.compile("https?://[^\\s<>\"\\u0000-\\u001f]+", Pattern.CASE_INSENSITIVE);
+    private static final Pattern URL = Pattern.compile("(?:https?://|ftps?://|magnet:|ed2k://|thunder://)[^\\s<>\"\\u0000-\\u001f]+", Pattern.CASE_INSENSITIVE);
     private boolean copied;
 
     @Override public void onWindowFocusChanged(boolean focused) {
@@ -30,15 +30,16 @@ public final class CopyActivity extends Activity {
             }
             if (value == null) {
                 LinkedHashSet<String> urls = new LinkedHashSet<>();
+                LinkedHashSet<String> texts = new LinkedHashSet<>();
                 Object text = i.getExtras() == null ? null : i.getExtras().get(Intent.EXTRA_TEXT);
-                if (text instanceof Iterable<?>) for (Object item : (Iterable<?>) text) add(urls, item);
-                else add(urls, text);
+                if (text instanceof Iterable<?>) for (Object item : (Iterable<?>) text) addText(urls, texts, item);
+                else addText(urls, texts, text);
                 ClipData clips = i.getClipData();
                 if (clips != null) for (int n = 0; n < clips.getItemCount(); n++) {
-                    add(urls, clips.getItemAt(n).getText());
+                    addText(urls, texts, clips.getItemAt(n).getText());
                     add(urls, clips.getItemAt(n).getUri());
                 }
-                value = TextUtils.join("\n", urls);
+                value = TextUtils.join("\n", urls.isEmpty() ? texts : urls);
             }
             if (!value.isEmpty()) {
                 getSystemService(ClipboardManager.class).setPrimaryClip(ClipData.newPlainText("URL", value));
@@ -71,6 +72,13 @@ public final class CopyActivity extends Activity {
     private void close() {
         finish();
         overridePendingTransition(0, 0);
+    }
+
+    private static void addText(LinkedHashSet<String> urls, LinkedHashSet<String> texts, Object text) {
+        if (text instanceof CharSequence) {
+            texts.add(text.toString());
+            add(urls, text);
+        }
     }
 
     private static void add(LinkedHashSet<String> urls, Object text) {
