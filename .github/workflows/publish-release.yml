@@ -12,15 +12,13 @@ jobs:
   publish:
     runs-on: ubuntu-latest
     steps:
-      - name: Publish existing signed APK
+      - name: Replace existing release APK
         env:
           GH_TOKEN: ${{ github.token }}
           GH_REPO: ${{ github.repository }}
         run: |
           set -euo pipefail
-          gh run download 46683700184 -n ezCU-1.0.3 -D dist
+          gh run download 46687433599 -n ezCU-1.0.3 -D dist
           test -s dist/ezCU-1.0.3.apk
-          gh release create v1.0.3 dist/ezCU-1.0.3.apk \
-            --target f356af09a1e1fc9d9592034dce8fbb1bd019971d \
-            --title '00CU 1.0.3' --latest \
-            --notes '应用及四个菜单名称统一为 00CU。包名 aaa.aaa.iqonli.ezcu，支持外部下载、URL 打开、分享及选中文本复制。原生 Toast 预览；Android 6.0 及以上。沿用 iqonli-1 签名。'
+          gh release upload v1.0.3 dist/ezCU-1.0.3.apk --clobber
+          gh release edit v1.0.3 --latest
