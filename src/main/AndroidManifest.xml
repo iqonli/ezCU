@@ -1,5 +1,5 @@
 <manifest xmlns:android="http://schemas.android.com/apk/res/android">
-    <application android:label="ezCU" android:allowBackup="false"
+    <application android:label="00ezCU" android:allowBackup="false"
         android:theme="@android:style/Theme.Translucent.NoTitleBar">
         <activity android:name=".CopyActivity" android:exported="false"
             android:excludeFromRecents="true" android:noHistory="true"/>
@@ -31,6 +31,14 @@
                 <action android:name="android.intent.action.SEND_MULTIPLE"/>
                 <category android:name="android.intent.category.DEFAULT"/>
                 <data android:mimeType="text/*"/>
+            </intent-filter>
+        </activity-alias>
+        <activity-alias android:name=".ProcessText" android:targetActivity=".CopyActivity"
+            android:label="00ezCpURL" android:exported="true">
+            <intent-filter android:label="00ezCpURL">
+                <action android:name="android.intent.action.PROCESS_TEXT"/>
+                <category android:name="android.intent.category.DEFAULT"/>
+                <data android:mimeType="text/plain"/>
             </intent-filter>
         </activity-alias>
     </application>
