@@ -8,13 +8,9 @@ import android.os.Build;
 import android.os.Handler;
 import android.os.Looper;
 import android.widget.Toast;
-import android.text.TextUtils;
-import java.util.LinkedHashSet;
-import java.util.regex.Pattern;
-import java.util.regex.Matcher;
+import java.util.ArrayList;
 
 public final class CopyActivity extends Activity {
-    private static final Pattern URL = Pattern.compile("(?:https?://|ftps?://|magnet:|ed2k://|thunder://)[^\\s<>\"\\u0000-\\u001f]+", Pattern.CASE_INSENSITIVE);
     private boolean copied;
 
     @Override public void onWindowFocusChanged(boolean focused) {
@@ -29,17 +25,25 @@ public final class CopyActivity extends Activity {
                 value = selected == null ? "" : selected.toString();
             }
             if (value == null) {
-                LinkedHashSet<String> urls = new LinkedHashSet<>();
-                LinkedHashSet<String> texts = new LinkedHashSet<>();
+                ArrayList<String> parts = new ArrayList<>();
                 Object text = i.getExtras() == null ? null : i.getExtras().get(Intent.EXTRA_TEXT);
-                if (text instanceof Iterable<?>) for (Object item : (Iterable<?>) text) addText(urls, texts, item);
-                else addText(urls, texts, text);
-                ClipData clips = i.getClipData();
-                if (clips != null) for (int n = 0; n < clips.getItemCount(); n++) {
-                    addText(urls, texts, clips.getItemAt(n).getText());
-                    add(urls, clips.getItemAt(n).getUri());
+                if (text instanceof Iterable<?>) {
+                    for (Object item : (Iterable<?>) text) {
+                        if (item instanceof CharSequence) parts.add(item.toString());
+                    }
+                } else if (text instanceof CharSequence) {
+                    parts.add(text.toString());
                 }
-                value = TextUtils.join("\n", urls.isEmpty() ? texts : urls);
+                // EXTRA_TEXT and ClipData often carry the same payload. Prefer EXTRA_TEXT.
+                if (parts.isEmpty()) {
+                    ClipData clips = i.getClipData();
+                    if (clips != null) for (int n = 0; n < clips.getItemCount(); n++) {
+                        ClipData.Item item = clips.getItemAt(n);
+                        if (item.getText() != null) parts.add(item.getText().toString());
+                        else if (item.getUri() != null) parts.add(item.getUri().toString());
+                    }
+                }
+                value = android.text.TextUtils.join("\n", parts);
             }
             if (!value.isEmpty()) {
                 getSystemService(ClipboardManager.class).setPrimaryClip(ClipData.newPlainText("URL", value));
@@ -74,16 +78,4 @@ public final class CopyActivity extends Activity {
         overridePendingTransition(0, 0);
     }
 
-    private static void addText(LinkedHashSet<String> urls, LinkedHashSet<String> texts, Object text) {
-        if (text instanceof CharSequence) {
-            texts.add(text.toString());
-            add(urls, text);
-        }
-    }
-
-    private static void add(LinkedHashSet<String> urls, Object text) {
-        if (text == null) return;
-        Matcher m = URL.matcher(text.toString());
-        while (m.find()) urls.add(m.group());
-    }
 }
