@@ -1,18 +1,21 @@
 <manifest xmlns:android="http://schemas.android.com/apk/res/android">
     <application android:label="ezCU" android:allowBackup="false"
         android:theme="@android:style/Theme.Translucent.NoTitleBar">
-        <activity android:name=".CopyActivity" android:label="ezCU复制链接"
-            android:exported="true" android:excludeFromRecents="true" android:noHistory="true">
-            <!-- Ordinary browser chooser (no MIME type). -->
-            <intent-filter>
+        <activity android:name=".CopyActivity" android:exported="false"
+            android:excludeFromRecents="true" android:noHistory="true"/>
+        <activity-alias android:name=".OpenUrl" android:targetActivity=".CopyActivity"
+            android:label="ezCU复制链接" android:exported="true">
+            <intent-filter android:label="ezCU复制链接">
                 <action android:name="android.intent.action.VIEW"/>
                 <category android:name="android.intent.category.DEFAULT"/>
                 <category android:name="android.intent.category.BROWSABLE"/>
                 <data android:scheme="http"/>
                 <data android:scheme="https"/>
             </intent-filter>
-            <!-- External download chooser (MIME type present). -->
-            <intent-filter>
+        </activity-alias>
+        <activity-alias android:name=".DownloadUrl" android:targetActivity=".CopyActivity"
+            android:label="ezCU复制链接" android:exported="true">
+            <intent-filter android:label="ezCU复制链接">
                 <action android:name="android.intent.action.VIEW"/>
                 <category android:name="android.intent.category.DEFAULT"/>
                 <category android:name="android.intent.category.BROWSABLE"/>
@@ -20,12 +23,15 @@
                 <data android:scheme="https"/>
                 <data android:mimeType="*/*"/>
             </intent-filter>
-            <intent-filter>
+        </activity-alias>
+        <activity-alias android:name=".ShareUrl" android:targetActivity=".CopyActivity"
+            android:label="ezCU复制链接" android:exported="true">
+            <intent-filter android:label="ezCU复制链接">
                 <action android:name="android.intent.action.SEND"/>
                 <action android:name="android.intent.action.SEND_MULTIPLE"/>
                 <category android:name="android.intent.category.DEFAULT"/>
                 <data android:mimeType="text/*"/>
             </intent-filter>
-        </activity>
+        </activity-alias>
     </application>
 </manifest>
