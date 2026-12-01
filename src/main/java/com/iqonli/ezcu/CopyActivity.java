@@ -4,11 +4,10 @@ import android.app.Activity;
 import android.content.ClipData;
 import android.content.ClipboardManager;
 import android.content.Intent;
-import android.graphics.Color;
-import android.graphics.drawable.GradientDrawable;
-import android.view.Gravity;
-import android.widget.FrameLayout;
-import android.widget.TextView;
+import android.os.Build;
+import android.os.Handler;
+import android.os.Looper;
+import android.widget.Toast;
 import android.text.TextUtils;
 import java.util.LinkedHashSet;
 import java.util.regex.Pattern;
@@ -44,7 +43,6 @@ public final class CopyActivity extends Activity {
             if (!value.isEmpty()) {
                 getSystemService(ClipboardManager.class).setPrimaryClip(ClipData.newPlainText("URL", value));
                 showPreview(value);
-                return;
             }
         } catch (RuntimeException ignored) {
             // Invalid external intent or unavailable clipboard: do not show success.
@@ -53,31 +51,21 @@ public final class CopyActivity extends Activity {
     }
 
     private void showPreview(String value) {
-        FrameLayout root = new FrameLayout(this);
-        TextView bubble = new TextView(this);
         int end = value.offsetByCodePoints(0, Math.min(200, value.codePointCount(0, value.length())));
         String preview = value.substring(0, end).replace('\n', ' ').replace('\r', ' ');
-        bubble.setText("已复制：" + preview + (end < value.length() ? "…" : ""));
-        bubble.setTextColor(Color.WHITE);
-        bubble.setTextSize(14);
-        bubble.setMaxLines(2);
-        bubble.setEllipsize(TextUtils.TruncateAt.END);
-        bubble.setPadding(dp(16), dp(10), dp(16), dp(10));
-        GradientDrawable background = new GradientDrawable();
-        background.setColor(0xE6333333);
-        background.setCornerRadius(dp(20));
-        bubble.setBackground(background);
-        FrameLayout.LayoutParams layout = new FrameLayout.LayoutParams(
-                FrameLayout.LayoutParams.WRAP_CONTENT, FrameLayout.LayoutParams.WRAP_CONTENT,
-                Gravity.BOTTOM | Gravity.CENTER_HORIZONTAL);
-        layout.setMargins(dp(16), 0, dp(16), dp(64));
-        root.addView(bubble, layout);
-        setContentView(root);
-        bubble.postDelayed(this::close, 1000);
-    }
-
-    private int dp(int value) {
-        return Math.round(value * getResources().getDisplayMetrics().density);
+        Toast toast = Toast.makeText(this, preview + (end < value.length() ? "…" : ""), Toast.LENGTH_SHORT);
+        Handler handler = new Handler(Looper.getMainLooper());
+        if (Build.VERSION.SDK_INT >= 30) {
+            toast.addCallback(new Toast.Callback() {
+                @Override public void onToastShown() {
+                    handler.postDelayed(toast::cancel, 1000);
+                }
+            });
+            toast.show();
+        } else {
+            toast.show();
+            handler.postDelayed(toast::cancel, 1000);
+        }
     }
 
     private void close() {
